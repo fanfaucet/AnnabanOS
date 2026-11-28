@@ -11,7 +11,7 @@ def observation(
     *,
     source_id: str = "source-a",
     independence_group: str = "org-a",
-    value: str = "ready",
+    value="ready",
     observed_at: str = "2026-10-13T11:30:00Z",
     ingested_at: str = "2026-10-13T11:31:00Z",
     subject: str = "shipment-17",
@@ -48,10 +48,7 @@ class EvidenceReconciliationTests(unittest.TestCase):
             {row["evidence_state"] for row in result["observations"]},
             {EvidenceState.DISPUTED.value},
         )
-        self.assertEqual(
-            result["conflicts"][0]["observation_ids"],
-            ["obs-1", "obs-2"],
-        )
+        self.assertEqual(result["conflicts"][0]["observation_ids"], ["obs-1", "obs-2"])
 
     def test_distinct_declared_groups_are_marked_corroborated(self):
         result = reconcile_observations(
@@ -114,6 +111,30 @@ class EvidenceReconciliationTests(unittest.TestCase):
         second = reconcile_observations(reversed(data), evaluation_time=EVALUATION_TIME)
         self.assertEqual(first, second)
         self.assertEqual(first["input_digest_sha256"], second["input_digest_sha256"])
+
+    def test_duplicate_ids_are_all_unverified_independent_of_input_order(self):
+        data = [
+            observation("same-id", source_id="feed-a"),
+            observation("same-id", source_id="feed-b"),
+        ]
+        first = reconcile_observations(data, evaluation_time=EVALUATION_TIME)
+        second = reconcile_observations(reversed(data), evaluation_time=EVALUATION_TIME)
+        self.assertEqual(first, second)
+        self.assertEqual(
+            {row["evidence_state"] for row in first["observations"]},
+            {EvidenceState.UNVERIFIED.value},
+        )
+        self.assertTrue(all("duplicate_observation_id" in row["quality_flags"] for row in first["observations"]))
+
+    def test_non_json_value_is_flagged_without_breaking_review_package(self):
+        result = reconcile_observations(
+            [observation("obs-bad", value=object())],
+            evaluation_time=EVALUATION_TIME,
+        )
+        row = result["observations"][0]
+        self.assertEqual(row["evidence_state"], EvidenceState.UNVERIFIED.value)
+        self.assertIn("value_not_json_serializable", row["quality_flags"])
+        self.assertIn("input_digest_sha256", result)
 
     def test_package_is_advisory_and_has_no_external_mutation_authority(self):
         result = reconcile_observations(
