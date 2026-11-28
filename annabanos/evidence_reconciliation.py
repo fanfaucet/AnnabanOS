@@ -6,7 +6,7 @@ quality flags. It does not establish truth or issue operational commands.
 
 from __future__ import annotations
 
-from collections import defaultdict
+from collections import Counter, defaultdict
 from dataclasses import asdict, dataclass
 from datetime import datetime, timezone
 from enum import Enum
@@ -40,6 +40,8 @@ class Observation:
 
 def _parse_time(value: str) -> datetime:
     """Parse an ISO-8601 timestamp; naive timestamps are invalid."""
+    if not isinstance(value, str):
+        raise ValueError("timestamp must be a string")
     parsed = datetime.fromisoformat(value.replace("Z", "+00:00"))
     if parsed.tzinfo is None or parsed.utcoffset() is None:
         raise ValueError("timestamp must include a timezone")
@@ -47,7 +49,7 @@ def _parse_time(value: str) -> datetime:
 
 
 def _canonical(value: Any) -> str:
-    return json.dumps(value, sort_keys=True, separators=(",", ":"), ensure_ascii=False)
+    return json.dumps(value, sort_keys=True, separators=(",", ":"), ensure_ascii=False, allow_nan=False)
 
 
 def _valid_json_value(value: Any) -> bool:
@@ -76,7 +78,11 @@ def reconcile_observations(
     evaluated_at = _parse_time(evaluation_time)
 
     source_records = list(observations)
-    seen_ids: set[str] = set()
+    id_counts = Counter(
+        item.observation_id
+        for item in source_records
+        if isinstance(item.observation_id, str) and item.observation_id.strip()
+    )
     records: list[dict[str, Any]] = []
 
     for obs in source_records:
@@ -93,10 +99,9 @@ def reconcile_observations(
                 flags.append(f"missing_or_invalid_{field_name}")
                 valid = False
 
-        if obs.observation_id in seen_ids:
+        if isinstance(obs.observation_id, str) and id_counts[obs.observation_id] > 1:
             flags.append("duplicate_observation_id")
             valid = False
-        seen_ids.add(obs.observation_id)
 
         observed_time = None
         ingested_time = None
@@ -113,6 +118,7 @@ def reconcile_observations(
 
         if not _valid_json_value(obs.value):
             flags.append("value_not_json_serializable")
+            record["value"] = {"unserializable_value_type": type(obs.value).__name__}
             valid = False
 
         if observed_time and observed_time > evaluated_at:
@@ -158,7 +164,7 @@ def reconcile_observations(
     for record in records:
         record.pop("_eligible_for_comparison", None)
 
-    records.sort(key=lambda item: (item["observation_id"], item["source_id"]))
+    records.sort(key=lambda item: (str(item["observation_id"]), str(item["source_id"]), _canonical(item)))
     conflicts.sort(key=lambda item: (item["subject"], item["fact_key"]))
 
     digest_input = [_canonical(record) for record in records]
