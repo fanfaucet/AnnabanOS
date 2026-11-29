@@ -116,9 +116,13 @@ def main(argv: list[str] | None = None) -> int:
             checkpoint_ok = True
             checkpoint_status = f"UNCHECKED (head={head_hash or 'EMPTY'})"
 
-        if args.checkpoint_out is not None and head_hash:
-            args.checkpoint_out.parent.mkdir(parents=True, exist_ok=True)
-            args.checkpoint_out.write_text(head_hash + "\n", encoding="utf-8")
+        if args.checkpoint_out is not None:
+            if head_hash:
+                args.checkpoint_out.parent.mkdir(parents=True, exist_ok=True)
+                args.checkpoint_out.write_text(head_hash + "\n", encoding="utf-8")
+            elif args.fresh and args.checkpoint_out.exists():
+                # A reset to an empty chain has no head; do not leave a stale checkpoint.
+                args.checkpoint_out.unlink()
         print_summary_report(
             args.input_jsonl, args.audit_log, records, dispositions, results,
             chain_ok, chain_info, checkpoint_status,
