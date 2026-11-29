@@ -108,5 +108,5 @@ def test_empty_batch_does_not_write_stale_checkpoint(tmp_path, capsys):
     code = main([str(source), "--audit-log", str(tmp_path / "audit.jsonl"),
                  "--checkpoint-out", str(checkpoint), "--fresh"])
     assert code == 0
-    assert checkpoint.read_text(encoding="utf-8") == "stale-hash\n"
+    assert not checkpoint.exists()
     assert "Records evaluated: 0" in capsys.readouterr().out
