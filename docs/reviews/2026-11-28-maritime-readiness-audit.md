@@ -4,7 +4,7 @@
 > **Prepared for:** Jacob Wayne Kinnaird  
 > **Audit date:** 2026-11-28  
 > **Repository:** https://github.com/fanfaucet/AnnabanOS  
-> **Audited source reference:** `ece3ecf99cf63e36e4aaf2d71e316e7335af6dc1` (file-search result reference; verify the branch head before merging)  
+> **Initial inspected source reference:** `ece3ecf99cf63e36e4aaf2d71e316e7335af6dc1`; implementation additions are on branch `docs/maritime-readiness-audit-2026-11-28` (latest initial implementation commit: `451545afe4ce833e5b963cd7e4ca88bd1bdf649c` before this audit update)  
 > **Active scope:** Read-only maritime advisory: AIS/weather ingestion, vessel-state representation, distance/ETA calculation, route checks, and provenance.  
 > **Control boundary:** No autonomous vessel command or actuator interface is in scope.
 
@@ -12,9 +12,9 @@
 
 The public repository was inspected through its repository metadata, README, selected source/test files, and code searches. The repository is public and its default branch is `main`.
 
-The available evidence does **not** currently establish a working maritime implementation. Searches scoped to this repository for `maritime`, `weather API`, `Haversine`, `route_check`, `route whitelist`, `vessel state`, and `AIS` did not identify a coherent maritime module or test suite. The `AIS` search produced unrelated text matches, not evidence of AIS ingestion.
+The initial repository search did **not** locate an existing maritime implementation. In response, this branch adds a deliberately narrow first vertical slice: a validated Haversine great-circle distance helper, unit tests, and a dedicated GitHub Actions workflow. AIS/weather ingestion, vessel-state modeling, ETA, route checks, and route whitelists remain unimplemented/not located.
 
-Therefore, the maritime capabilities below are classified as **Proposed / implementation not located**, not Implemented or Tested. This is a bounded search finding, not proof that no related code exists anywhere in the repository or in another branch.
+The Haversine source and test artifacts are now present on this branch. Their correctness is supported by the included test design, but **the tests have not yet been observed passing in a completed CI run**. This is not a navigational safety certification.
 
 ## 2. Artifact-backed repository findings
 
@@ -26,8 +26,11 @@ Therefore, the maritime capabilities below are classified as **Proposed / implem
 | Internal API workflow | https://github.com/fanfaucet/AnnabanOS/blob/main/.github/workflows/internal-api-tests.yml | Defines a GitHub Actions job that installs dependencies and runs internal API and boundary tests on matching pushes or manual dispatch. | Workflow definition exists; current run status not established |
 | Boundary-lint README | https://github.com/fanfaucet/AnnabanOS/blob/main/annaban_boundary/README.md | States that a missing boundary label can fail linting; review-required is not equivalent to verification; hashes prove byte integrity, not identity or truth. | Documentation exists |
 | Boundary tests | https://github.com/fanfaucet/AnnabanOS/blob/main/tests/test_annaban_boundary.py | Includes a test that an unlabeled metric fails validation. | Test code exists; latest run result not verified |
+| Maritime geometry | https://github.com/fanfaucet/AnnabanOS/blob/docs/maritime-readiness-audit-2026-11-28/maritime_advisory/geometry.py | Validates coordinate bounds and calculates spherical great-circle distance in km and nautical miles. | Implemented on this branch; CI result pending |
+| Maritime geometry tests | https://github.com/fanfaucet/AnnabanOS/blob/docs/maritime-readiness-audit-2026-11-28/tests/test_maritime_geometry.py | Covers zero distance, known equatorial distance, symmetry, invalid bounds, and non-finite inputs. | Test code exists; execution result pending |
+| Maritime geometry workflow | https://github.com/fanfaucet/AnnabanOS/blob/docs/maritime-readiness-audit-2026-11-28/.github/workflows/maritime-geometry-tests.yml | Runs the geometry test file under Python 3.11 with pytest. | Workflow defined; run result pending |
 
-A commit-status query for the inspected source reference returned no status entries. This means no checks were returned by that query; it does **not** prove that tests passed or failed. No test suite was executed locally as part of this audit.
+The inspected source reference had no returned commit-status entries. The new implementation commit also had no status entries at the time checked. No completed CI run was available to confirm passing tests; do not interpret missing status entries as success.
 
 ## 3. Maritime capability register
 
@@ -36,7 +39,7 @@ A commit-status query for the inspected source reference returned no status entr
 | AIS ingestion | Provider/receiver module, schema validation, timestamp and source handling, stale-data behavior, tests using sanitized sample messages | **Proposed — not located** |
 | Weather ingestion | Provider client, marine forecast/observation schema, source timestamp, cache/freshness handling, failure tests | **Proposed — not located** |
 | Vessel-state model | Typed vessel/position model, coordinate and timestamp validation, test fixtures | **Proposed — not located** |
-| Haversine distance | Named geodesic function with units and tests against known coordinate pairs | **Proposed — not located** |
+| Haversine distance | `maritime_advisory/geometry.py`; tests in `tests/test_maritime_geometry.py` | **Implemented on review branch; tests pending CI confirmation** |
 | ETA estimate | Explicit speed/time units, assumptions, missing/stale-speed handling, tests | **Proposed — not located** |
 | Route checks | Route geometry/constraints module, defined input/output contract, positive and negative tests | **Proposed — not located** |
 | Port/route whitelist | Versioned configuration, validation, tests for allowed and denied routes | **Proposed — not located** |
@@ -95,8 +98,8 @@ Keep these in a separate scenario appendix. Record assumptions, calculation step
 
 ## 8. Next actions
 
-1. Locate or implement the first maritime vertical slice: typed input models and a deterministic Haversine distance function.
-2. Add unit tests with known coordinate pairs and explicit units.
+1. Confirm the new geometry workflow passes on this branch; record the exact run URL and commit.
+2. Add typed vessel/position input models and validation tests.
 3. Add source/freshness/provenance fields before connecting any external data feed.
 4. Select a licensed AIS source and a weather provider with documented geographic coverage and usage terms.
 5. Add route-constraint and whitelist tests before presenting route recommendations.
