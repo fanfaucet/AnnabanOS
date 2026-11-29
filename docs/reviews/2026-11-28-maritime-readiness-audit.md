@@ -4,7 +4,7 @@
 > **Prepared for:** Jacob Wayne Kinnaird  
 > **Audit date:** 2026-11-28  
 > **Repository:** https://github.com/fanfaucet/AnnabanOS  
-> **Initial inspected source reference:** `ece3ecf99cf63e36e4aaf2d71e316e7335af6dc1`; implementation additions are on branch `docs/maritime-readiness-audit-2026-11-28` (latest initial implementation commit: `451545afe4ce833e5b963cd7e4ca88bd1bdf649c` before this audit update)  
+> **Initial inspected source reference:** `ece3ecf99cf63e36e4aaf2d71e316e7335af6dc1`; implementation and documentation are on branch `docs/maritime-readiness-audit-2026-11-28` (audit update commit: `b74e1b518641d8c0e500d91e1ffbea5e971e095c`; subsequent workflow adjustment recorded separately)  
 > **Active scope:** Read-only maritime advisory: AIS/weather ingestion, vessel-state representation, distance/ETA calculation, route checks, and provenance.  
 > **Control boundary:** No autonomous vessel command or actuator interface is in scope.
 
@@ -14,7 +14,7 @@ The public repository was inspected through its repository metadata, README, sel
 
 The initial repository search did **not** locate an existing maritime implementation. In response, this branch adds a deliberately narrow first vertical slice: a validated Haversine great-circle distance helper, unit tests, and a dedicated GitHub Actions workflow. AIS/weather ingestion, vessel-state modeling, ETA, route checks, and route whitelists remain unimplemented/not located.
 
-The Haversine source and test artifacts are now present on this branch. Their correctness is supported by the included test design, but **the tests have not yet been observed passing in a completed CI run**. This is not a navigational safety certification.
+The Haversine source and test artifacts are now present on this branch. An isolated local copy of the authored function and tests passed 12 tests with `PYTHONPATH=. python -m pytest -q`; the live repository branch could not be cloned in this execution environment, and a completed GitHub Actions run has not been observed. Therefore the result is a local test of the reconstructed implementation, **not a verified run against the remote checkout**. This is not a navigational safety certification.
 
 ## 2. Artifact-backed repository findings
 
@@ -27,8 +27,8 @@ The Haversine source and test artifacts are now present on this branch. Their co
 | Boundary-lint README | https://github.com/fanfaucet/AnnabanOS/blob/main/annaban_boundary/README.md | States that a missing boundary label can fail linting; review-required is not equivalent to verification; hashes prove byte integrity, not identity or truth. | Documentation exists |
 | Boundary tests | https://github.com/fanfaucet/AnnabanOS/blob/main/tests/test_annaban_boundary.py | Includes a test that an unlabeled metric fails validation. | Test code exists; latest run result not verified |
 | Maritime geometry | https://github.com/fanfaucet/AnnabanOS/blob/docs/maritime-readiness-audit-2026-11-28/maritime_advisory/geometry.py | Validates coordinate bounds and calculates spherical great-circle distance in km and nautical miles. | Implemented on this branch; CI result pending |
-| Maritime geometry tests | https://github.com/fanfaucet/AnnabanOS/blob/docs/maritime-readiness-audit-2026-11-28/tests/test_maritime_geometry.py | Covers zero distance, known equatorial distance, symmetry, invalid bounds, and non-finite inputs. | Test code exists; execution result pending |
-| Maritime geometry workflow | https://github.com/fanfaucet/AnnabanOS/blob/docs/maritime-readiness-audit-2026-11-28/.github/workflows/maritime-geometry-tests.yml | Runs the geometry test file under Python 3.11 with pytest. | Workflow defined; run result pending |
+| Maritime geometry tests | https://github.com/fanfaucet/AnnabanOS/blob/docs/maritime-readiness-audit-2026-11-28/tests/test_maritime_geometry.py | Covers zero distance, known equatorial distance, symmetry, invalid bounds, and non-finite inputs. | Test code exists; isolated local equivalent passed 12 tests; remote CI pending |
+| Maritime geometry workflow | https://github.com/fanfaucet/AnnabanOS/blob/docs/maritime-readiness-audit-2026-11-28/.github/workflows/maritime-geometry-tests.yml | Runs the geometry test file under Python 3.11 with pytest. | Workflow defined; remote run result pending |
 
 The inspected source reference had no returned commit-status entries. The new implementation commit also had no status entries at the time checked. No completed CI run was available to confirm passing tests; do not interpret missing status entries as success.
 
@@ -98,7 +98,7 @@ Keep these in a separate scenario appendix. Record assumptions, calculation step
 
 ## 8. Next actions
 
-1. Confirm the new geometry workflow passes on this branch; record the exact run URL and commit.
+1. Confirm the new geometry workflow passes on this branch; record the exact run URL and commit. The local reconstructed-copy run is not a substitute for this check.
 2. Add typed vessel/position input models and validation tests.
 3. Add source/freshness/provenance fields before connecting any external data feed.
 4. Select a licensed AIS source and a weather provider with documented geographic coverage and usage terms.
