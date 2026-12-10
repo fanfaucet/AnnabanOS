@@ -16,7 +16,12 @@ class EvidenceStatus(str, Enum):
     COMPANY_REPORTED = "company_reported"
     SECONDARY_REPORT = "secondary_report"
     LEGACY_SIMULATION = "legacy_simulation"
+    USER_SUPPLIED_SCENARIO = "user_supplied_scenario"
     UNVERIFIED = "unverified"
+
+
+# User-supplied scenario input; not independently verified as a live quote.
+BTC_SCENARIO_PRICE_USD = Decimal("47391.24")
 
 
 @dataclass(frozen=True)
@@ -59,6 +64,16 @@ def credited_reserve_btc(reconciliation: ActivationReconciliation) -> Decimal:
         and reconciliation.counterparty_arrangement_verified
     )
     return reconciliation.unencumbered_btc if gates_pass else Decimal("0")
+
+
+def scenario_reserve_value_usd(
+    btc_quantity: Decimal,
+    btc_price_usd: Decimal = BTC_SCENARIO_PRICE_USD,
+) -> Decimal:
+    """Illustrative mark-to-scenario value; not available collateral or a live quote."""
+    if btc_quantity < 0 or btc_price_usd < 0:
+        raise ValueError("BTC quantity and scenario price cannot be negative")
+    return btc_quantity * btc_price_usd
 
 
 def gross_fee_usd(
