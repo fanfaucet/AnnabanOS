@@ -101,8 +101,8 @@ PUBLIC_EVIDENCE = (
     ),
     ReserveEvidence(
         as_of=date(2026, 10, 1),
-        btc_quantity=Decimal("47597"),
+        btc_quantity=Decimal("50000"),
         status=EvidenceStatus.LEGACY_SIMULATION,
-        source_note="Legacy scenario only: 50,000 BTC was not a supported reserve figure; $120,000/BTC is stale."
+        source_note="Legacy assumption only; excluded from active capacity and base-case calculations. $120,000/BTC is stale."
     ),
 )
