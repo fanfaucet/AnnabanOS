@@ -1,0 +1,26 @@
+name: AnnabanAI governance tests
+
+on:
+  pull_request:
+    paths:
+      - "annaban_governance/**"
+      - "tests/**"
+      - ".github/workflows/annabanai-governance-tests.yml"
+  push:
+    branches:
+      - "feat/annabanai-governance-reference"
+
+jobs:
+  pytest:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install pytest
+        run: python -m pip install --upgrade pytest
+      - name: Run governance tests
+        run: python -m pytest -q tests/test_engine.py
