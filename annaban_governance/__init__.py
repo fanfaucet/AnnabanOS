@@ -2,6 +2,6 @@
 
 Conceptual reference code only; not a certified safety or compliance system.
 """
-from .engine import GovernanceEngine, Policy, Checkpoint, AuthorizationTicket, Decision
+from .engine import AuditLedger, GovernanceEngine, Policy, Checkpoint, AuthorizationTicket, Decision
 
-__all__ = ["GovernanceEngine", "Policy", "Checkpoint", "AuthorizationTicket", "Decision"]
+__all__ = ["AuditLedger", "GovernanceEngine", "Policy", "Checkpoint", "AuthorizationTicket", "Decision"]
