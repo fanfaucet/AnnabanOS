@@ -160,7 +160,7 @@ def generate_scene(
         "provider": "OpenAI",
         "timestamp_utc": utc_now(),
         "request_sent": False,
-        "provider_response_verified": False,
+        "provider_response_received": False,
         "external_effect": 0,
         "deployment_status": "NOT_VERIFIED",
         "result": "DRY_RUN_PAYLOAD_BUILT" if dry_run else "REQUEST_NOT_SENT",
@@ -191,7 +191,8 @@ def generate_scene(
             response_id = response.get("id")
         record.update({
             "response_id": response_id,
-            "provider_response_verified": True,
+            "provider_response_received": True,
+            "response_text_extracted": True,
             "result": "RESPONSE_RECEIVED",
             "verification": verify_scene(scene),
         })
