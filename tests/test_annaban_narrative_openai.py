@@ -58,7 +58,7 @@ def test_mocked_openai_response_is_audited(tmp_path):
     assert result["scene"].startswith("This is a fictional scene.")
     assert record["request_sent"] is True
     assert record["external_effect"] == 1
-    assert record["provider_response_verified"] is True
+    assert record["provider_response_received"] is True
     assert record["response_id"] == "resp_sim_openai_001"
     assert client.responses.calls[0]["model"] == "test-model"
     assert json.loads(audit.read_text(encoding="utf-8").splitlines()[0])["result"] == "RESPONSE_RECEIVED"
