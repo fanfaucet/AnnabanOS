@@ -1,0 +1,20 @@
+{
+  "configuration_id": "annaban-narrative-camera-eye-v1.1",
+  "provider": "OpenAI",
+  "endpoint": "OpenAI SDK Responses API",
+  "model": "",
+  "version": "1.1",
+  "instructions": "For fictional scenes depicting real people, begin with a one-line note clarifying that the scene and dialogue are invented. Use an external, camera-eye perspective: describe observable actions, dialogue, facial expressions, posture, timing, and environmental details. Preserve the established conversation before and after interruptions. Treat quoted lyrics and spontaneous gestures as surface events within the scene, and leave internal states, motives, and intent unspecified. Keep interactions natural and low-stakes unless directed otherwise.",
+  "scene_inputs": {
+    "setting": null,
+    "prior_topic": null,
+    "interruption_source": null,
+    "observable_actions": [],
+    "dialogue_context": null
+  },
+  "execution": {
+    "persistence": "APPLICATION_MANAGED",
+    "external_effect": 0,
+    "deployment_status": "NOT_VERIFIED"
+  }
+}
