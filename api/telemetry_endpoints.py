@@ -9,6 +9,7 @@ import hashlib
 import json
 import os
 import sqlite3
+from contextlib import contextmanager
 from datetime import datetime, timezone
 from enum import Enum
 from pathlib import Path
@@ -83,6 +84,16 @@ def _connect() -> sqlite3.Connection:
     return conn
 
 
+@contextmanager
+def _db():
+    conn = _connect()
+    try:
+        with conn:
+            yield conn
+    finally:
+        conn.close()
+
+
 def require_token(authorization: str | None = Header(default=None)) -> None:
     expected = os.getenv("ANNABAN_TELEMETRY_TOKEN")
     if not expected:
@@ -112,7 +123,7 @@ def ingest_telemetry(event: TelemetryIn, _: None = Depends(require_token)) -> di
     digest = hashlib.sha256(serialized.encode("utf-8")).hexdigest()
     received_at = datetime.now(timezone.utc).isoformat()
     try:
-        with _connect() as conn:
+        with _db() as conn:
             cursor = conn.execute(
                 "INSERT INTO telemetry_events(event_id, received_at, event_json, event_digest) VALUES (?, ?, ?, ?)",
                 (str(event.event_id), received_at, serialized, digest),
