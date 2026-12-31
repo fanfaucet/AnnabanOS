@@ -1,0 +1,98 @@
+record:
+  title: "AnnabanOS Commercial Allocation Model"
+  attributed_contributor: "Jacob Wayne Kinnaird"
+  record_type: "proposed_commercial_allocation_specification"
+  version_date: "2026-12-31"
+  status: "SIMULATION_ONLY"
+  external_effect: 0
+
+  scenario:
+    modeled_revenue_usd: 3000000000
+    actual_annaban_revenue_verified: false
+    agreements_confirmed: false
+    company_contributions_verified: false
+    payments_confirmed: false
+    acquisition_executed: false
+    ip_transfer_authorized: false
+    independent_valuation: "PENDING"
+
+  allocations:
+    - recipient: "Amazon Web Services (AWS)"
+      allocation_percent: 10
+      proposed_amount_usd: 300000000
+      proposed_role: "cloud infrastructure if contracted and used"
+      agreement_status: "UNCONFIRMED"
+      actual_contribution_verified: false
+    - recipient: "SpaceX / Starlink"
+      allocation_percent: 5
+      proposed_amount_usd: 150000000
+      proposed_role: "satellite connectivity if contracted and used"
+      agreement_status: "UNCONFIRMED"
+      actual_contribution_verified: false
+    - recipient: "NVIDIA"
+      allocation_percent: 5
+      proposed_amount_usd: 150000000
+      proposed_role: "accelerated computing, hardware, software, or capacity if contracted and used"
+      agreement_status: "UNCONFIRMED"
+      actual_contribution_verified: false
+    - recipient: "Microsoft Azure"
+      allocation_percent: 5
+      proposed_amount_usd: 150000000
+      proposed_role: "cloud capacity if contracted and used"
+      agreement_status: "UNCONFIRMED"
+      actual_contribution_verified: false
+    - recipient: "Google Cloud"
+      allocation_percent: 3
+      proposed_amount_usd: 90000000
+      proposed_role: "cloud capacity if contracted and used"
+      agreement_status: "UNCONFIRMED"
+      actual_contribution_verified: false
+    - recipient: "Security and independent audit providers"
+      allocation_percent: 5
+      proposed_amount_usd: 150000000
+      proposed_role: "contracted security and audit deliverables"
+      agreement_status: "UNCONFIRMED"
+      actual_contribution_verified: false
+    - recipient: "Engineering and integration providers"
+      allocation_percent: 10
+      proposed_amount_usd: 300000000
+      proposed_role: "accepted implementation milestones and integration work"
+      agreement_status: "UNCONFIRMED"
+      actual_contribution_verified: false
+    - recipient: "Distribution and implementation partners"
+      allocation_percent: 7
+      proposed_amount_usd: 210000000
+      proposed_role: "contractually eligible sales, deployment, or implementation work"
+      agreement_status: "UNCONFIRMED"
+      actual_contribution_verified: false
+    - recipient: "Jacob Wayne Kinnaird / designated Annaban entity"
+      allocation_percent: 35
+      proposed_amount_usd: 1050000000
+      proposed_role: "proposed creator/architecture compensation, licensing, or operating proceeds subject to documented rights and agreements"
+      agreement_status: "NOT_ESTABLISHED"
+      actual_contribution_verified: false
+    - recipient: "Operating reserve and future development"
+      allocation_percent: 15
+      proposed_amount_usd: 450000000
+      proposed_role: "retained funds for approved operations and development"
+      agreement_status: "PLANNING_ASSUMPTION"
+      actual_contribution_verified: false
+
+  reconciliation:
+    named_technology_companies_percent: 28
+    named_technology_companies_amount_usd: 840000000
+    ecosystem_service_categories_percent: 22
+    ecosystem_service_categories_amount_usd: 660000000
+    attributed_contributor_or_entity_percent: 35
+    attributed_contributor_or_entity_amount_usd: 1050000000
+    reserve_percent: 15
+    reserve_amount_usd: 450000000
+    total_percent: 100
+    total_amount_usd: 3000000000
+
+  governance:
+    vendor_payments_require_contract_and_evidence: true
+    milestone_payments_require_acceptance: true
+    revenue_share_requires_explicit_agreement: true
+    ip_ownership_separate_from_service_payments: true
+    human_authorization_required_for_consequential_actions: true
